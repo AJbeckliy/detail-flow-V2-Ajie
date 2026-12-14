@@ -233,6 +233,21 @@ class ReleaseTests(unittest.TestCase):
         (target/'scripts/runner.py').write_text('value = 3',encoding='utf-8')
         with self.assertRaisesRegex(ValueError,'RELEASE_CONTENT_MISMATCH'):skill_release.verify(target)
 
+    def test_install_includes_license_and_docs_and_checks_integrity(self):
+        names=('LICENSE','README.en.md','SECURITY.md','CHANGELOG.md')
+        for name in names:
+            (self.source/name).write_text('fixture '+name,encoding='utf-8')
+        self.seal('fixture-docs')
+        target=self.root/'installed'
+        with patch.object(setup,'ROOT',self.source):
+            setup.install_skill(target)
+        skill_release.verify(target,require_seal=True)
+        for name in names:
+            self.assertEqual((target/name).read_bytes(),(self.source/name).read_bytes())
+        (target/'LICENSE').write_text('changed',encoding='utf-8')
+        with self.assertRaisesRegex(ValueError,'RELEASE_CONTENT_MISMATCH'):
+            skill_release.verify(target,require_seal=True)
+
     def test_source_and_published_skill_names_share_fingerprint(self):
         first=skill_release.fingerprint(self.source)
         (self.source/'SKILL.md').write_text('name: detail-flow',encoding='utf-8')

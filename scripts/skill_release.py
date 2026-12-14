@@ -6,13 +6,14 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 MANIFEST='release-manifest.json'
+ROOT_FILES=('SKILL.md','README.md','README.en.md','SECURITY.md','LICENSE','CHANGELOG.md')
 
 
 def content_files(root):
     root=Path(root)
     return sorted((p for p in root.rglob('*') if p.is_file() and '__pycache__' not in p.parts
                    and p.suffix!='.pyc' and (p.relative_to(root).parts[0] in ('scripts','references','examples','agents','assets')
-                   or p.relative_to(root).as_posix() in ('SKILL.md','README.md'))),key=lambda p:p.relative_to(root).as_posix())
+                   or p.relative_to(root).as_posix() in ROOT_FILES)),key=lambda p:p.relative_to(root).as_posix())
 
 
 def fingerprint(root):
